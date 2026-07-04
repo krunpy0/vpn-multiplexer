@@ -1,0 +1,55 @@
+:root {
+  --accent: #54d18a;
+  --accent-strong: #7be3a7;
+  --bg: #0d0f12;
+  --border: #2a3038;
+  --button: #1d2229;
+  --button-hover: #242b34;
+  --code-bg: #10151b;
+  --danger: #ef6461;
+  --danger-text: #ff9a97;
+  --input: #11161d;
+  --muted: #8d98a8;
+  --ok: #54d18a;
+  --ok-text: #96e8b7;
+  --surface: #171b22;
+  --text: #c6ced8;
+  --text-strong: #f1f5f8;
+  --warning-bg: #241f14;
+  --warning-border: #59451d;
+  --warning-text: #f3c66b;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  color: var(--text);
+  background: var(--bg);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.45;
+  font-synthesis: none;
+  letter-spacing: 0;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  scrollbar-color: #39414d var(--bg);
+}
+
+html {
+  background: var(--bg);
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 3%), transparent 220px),
+    var(--bg);
+}
+
+#root {
+  min-height: 100vh;
+}

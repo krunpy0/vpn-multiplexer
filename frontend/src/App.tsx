@@ -242,6 +242,17 @@ function App() {
         </div>
       </header>
 
+      <section className="runtime-info" aria-label="Runtime configuration">
+        <div>
+          <span>API base</span>
+          <code>{apiBase || window.location.origin}</code>
+        </div>
+        <div>
+          <span>Subscription base</span>
+          <code>{subscriptionBase}</code>
+        </div>
+      </section>
+
       {backendDown && (
         <div className="banner" role="alert">
           <WifiOff size={18} />

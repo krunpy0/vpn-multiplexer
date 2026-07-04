@@ -69,10 +69,33 @@ h2 {
 .toast,
 .panel,
 .link-row,
-.empty-state {
+.empty-state,
+.runtime-info {
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface);
+}
+
+.runtime-info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 12px;
+}
+
+.runtime-info div {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.runtime-info span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: uppercase;
 }
 
 .banner {
@@ -357,7 +380,8 @@ code {
 
   .inline-form,
   .link-row,
-  .url-copy {
+  .url-copy,
+  .runtime-info {
     grid-template-columns: 1fr;
   }
 

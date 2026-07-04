@@ -26,6 +26,10 @@ function isValidUrl(value) {
   }
 }
 
+function isValidUuid(value) {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+}
+
 function asyncRoute(handler) {
   return (req, res, next) => {
     Promise.resolve(handler(req, res, next)).catch(next);
@@ -61,6 +65,11 @@ app.get('/health', (_req, res) => {
 });
 
 app.get('/sub/:uuid', asyncRoute(async (req, res) => {
+  if (!isValidUuid(req.params.uuid)) {
+    console.warn(`Invalid subscription UUID: ${req.params.uuid}`);
+    return res.status(404).type('text/plain').send('Subscription link not found');
+  }
+
   const linkResult = await pool.query(
     'SELECT id, enabled FROM friend_links WHERE id = $1',
     [req.params.uuid],
@@ -68,6 +77,7 @@ app.get('/sub/:uuid', asyncRoute(async (req, res) => {
 
   const link = linkResult.rows[0];
   if (!link) {
+    console.warn(`Subscription link miss: ${req.params.uuid}`);
     return res.status(404).type('text/plain').send('Subscription link not found');
   }
 
@@ -140,6 +150,25 @@ app.get('/api/links', asyncRoute(async (_req, res) => {
   res.json(result.rows.map(serializeLink));
 }));
 
+app.get('/api/links/:id', asyncRoute(async (req, res) => {
+  if (!isValidUuid(req.params.id)) {
+    return res.status(404).json({ error: 'Link not found' });
+  }
+
+  const result = await pool.query(
+    `SELECT id, name, enabled, created_at, last_accessed_at
+     FROM friend_links
+     WHERE id = $1`,
+    [req.params.id],
+  );
+
+  if (result.rowCount === 0) {
+    return res.status(404).json({ error: 'Link not found' });
+  }
+
+  return res.json(serializeLink(result.rows[0]));
+}));
+
 app.post('/api/links', asyncRoute(async (req, res) => {
   const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
 
@@ -158,6 +187,10 @@ app.post('/api/links', asyncRoute(async (req, res) => {
 }));
 
 app.patch('/api/links/:id', asyncRoute(async (req, res) => {
+  if (!isValidUuid(req.params.id)) {
+    return res.status(404).json({ error: 'Link not found' });
+  }
+
   const updates = [];
   const values = [];
 
@@ -199,6 +232,10 @@ app.patch('/api/links/:id', asyncRoute(async (req, res) => {
 }));
 
 app.delete('/api/links/:id', asyncRoute(async (req, res) => {
+  if (!isValidUuid(req.params.id)) {
+    return res.status(404).json({ error: 'Link not found' });
+  }
+
   const result = await pool.query('DELETE FROM friend_links WHERE id = $1', [req.params.id]);
 
   if (result.rowCount === 0) {

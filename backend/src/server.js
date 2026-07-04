@@ -30,6 +30,15 @@ function isValidUuid(value) {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
+function safeUrlForLog(value) {
+  try {
+    const parsed = new URL(value);
+    return `${parsed.origin}${parsed.pathname}`;
+  } catch {
+    return '<invalid-url>';
+  }
+}
+
 function asyncRoute(handler) {
   return (req, res, next) => {
     Promise.resolve(handler(req, res, next)).catch(next);
@@ -94,7 +103,19 @@ app.get('/sub/:uuid', asyncRoute(async (req, res) => {
 
   let upstreamResponse;
   try {
-    upstreamResponse = await fetch(sourceUrl);
+    const upstreamHeaders = {};
+    const userAgent = req.get('user-agent');
+    const accept = req.get('accept');
+
+    if (userAgent) {
+      upstreamHeaders['user-agent'] = userAgent;
+    }
+
+    if (accept) {
+      upstreamHeaders.accept = accept;
+    }
+
+    upstreamResponse = await fetch(sourceUrl, { headers: upstreamHeaders });
   } catch (error) {
     console.error('Failed to fetch source subscription:', error);
     return res.status(502).type('text/plain').send('Failed to fetch source subscription');
@@ -102,6 +123,12 @@ app.get('/sub/:uuid', asyncRoute(async (req, res) => {
 
   const contentType = upstreamResponse.headers.get('content-type') || 'text/plain';
   const body = Buffer.from(await upstreamResponse.arrayBuffer());
+
+  if (!upstreamResponse.ok) {
+    console.warn(
+      `Source subscription returned ${upstreamResponse.status} for ${link.id} from ${safeUrlForLog(sourceUrl)}`,
+    );
+  }
 
   pool.query(
     'UPDATE friend_links SET last_accessed_at = now() WHERE id = $1',
@@ -111,6 +138,7 @@ app.get('/sub/:uuid', asyncRoute(async (req, res) => {
   });
 
   res.status(upstreamResponse.status);
+  res.set('x-upstream-status', String(upstreamResponse.status));
   res.set('content-type', contentType);
   return res.send(body);
 }));
